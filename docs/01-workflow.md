@@ -61,7 +61,7 @@
 | `Renewal_1.5.3/` | 社区补丁主体（只读参考） | 运行基座与工具来源 |
 | `Renewal_1.5.3_FR/` | 法语本地化包（结构蓝本） | 只读 |
 | `Renewal_1.5.3_CHS/` | 简中补丁包（交付物） | 镜像游戏根目录 |
-| `Renewal_1.5.3_ENG/` | 英文参考包（对齐 FR 结构） | 只读参考 |
+| `Renewal_1.5.3_ENG/` | 英文参考包（对齐 FR 结构） | 按需生成（`build-eng.ps1`），不常驻 |
 
 > 旧版 `ref/`、`vendor/` 已并入 `package/`；过时的 Ghidra/x64dbg 副本已删除，
 > 需要时用 `script/fetch-tools.ps1` 重新获取。
