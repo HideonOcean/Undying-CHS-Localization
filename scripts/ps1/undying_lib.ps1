@@ -7,7 +7,16 @@
 
 # ---- Roots & tokens ---------------------------------------------------------
 # Derive the project root from this script's location (<root>/script/undying_lib.ps1).
-$script:Root     = Split-Path -Parent $PSScriptRoot
+# Also supports the public-repo layout (<root>/scripts/ps1/undying_lib.ps1) and an
+# explicit CBU_ROOT override.
+if ($env:CBU_ROOT) {
+    $script:Root = $env:CBU_ROOT
+} else {
+    $script:Root = Split-Path -Parent $PSScriptRoot
+    if ((Split-Path -Leaf $script:Root) -eq 'scripts') {
+        $script:Root = Split-Path -Parent $script:Root
+    }
+}
 $script:RootGame = Join-Path $script:Root 'Clive Barkers Undying'   # original install (all .sac, base .int fallback)
 $script:RootBase = Join-Path $script:Root 'Renewal_1.5.3'            # Renewal overlay (English master)
 $script:RootFR   = Join-Path $script:Root 'Renewal_1.5.3_FR'         # French pack (template / key source)

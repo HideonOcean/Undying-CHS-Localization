@@ -23,7 +23,7 @@
 # =============================================================================
 . (Join-Path $PSScriptRoot 'undying_lib.ps1')
 $ErrorActionPreference = 'Stop'
-Set-Location (Split-Path -Parent $PSScriptRoot)
+Set-Location $script:Root
 
 # ---- 1. decompile UWindow.u via UCC (needs tool/UCC set up) -----------------
 New-Item -ItemType Directory -Force -Path $script:LocCache | Out-Null
