@@ -1,0 +1,11 @@
+; CBU 钩子配置示例
+; 放到 <游戏>/System/CBU_Hide0n0cean_CHS.ini
+; 所有键均可省略，省略时使用默认值。
+
+[CBU]
+; 失败时是否落盘可执行段：0 / 1 / auto
+; auto = 只在补丁定位失败时落盘一次，平时零开销
+text_dump=auto
+
+; 诊断：0=关闭，1=输出 [D2P]/[D3bP] 计数
+diag=0

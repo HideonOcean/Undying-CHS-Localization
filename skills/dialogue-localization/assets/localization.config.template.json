@@ -1,0 +1,66 @@
+{
+  "master_csv": "csv/master.csv",
+  "glossary": "csv/terms.csv",
+  "glossary_pattern": "terms*.csv",
+  "skip": "csv/skip.json",
+  "exempt": null,
+  "reference_eng": null,
+  "reference_fr": null,
+  "temp_dir": "csv/temp",
+  "terms_dir": "csv/Terms",
+  "slice_dir": "csv/slice",
+  "columns": {
+    "key": 0,
+    "source": 1,
+    "translation": 2
+  },
+  "protected_pairs": [
+    [
+      "{",
+      "}"
+    ],
+    [
+      "<",
+      ">"
+    ],
+    [
+      "[",
+      "]"
+    ]
+  ],
+  "protected_tokens": [],
+  "glossary_layout": {
+    "en": 0,
+    "zh": 1,
+    "note": 4
+  },
+  "glossary_header": "^(en|english|source|term|terms)$",
+  "comment_prefixes": [
+    "#"
+  ],
+  "rules": {
+    "forbidden": [],
+    "banned": [],
+    "punctuation": {
+      "profile": "none",
+      "zones": [
+        "text"
+      ],
+      "exempt_key_prefixes": [],
+      "exempt_key_patterns": [],
+      "exempt_patterns": []
+    },
+    "consistency": {
+      "severity": "warning"
+    },
+    "objectives": {
+      "key_pattern": null,
+      "severity": "error"
+    },
+    "accelerator": {
+      "enabled": false,
+      "severity": "warning"
+    },
+    "warn_untranslated": true
+  }
+}

@@ -1,0 +1,46 @@
+# Game / community patch / assets
+Clive Barkers Undying/
+Renewal_1.5.3/
+Renewal_1.5.3_FR/
+Renewal_1.5.3_ENG/
+Renewal_1.5.3_CHS/
+*.u
+*.utx
+*.uax
+*.ukx
+*.sac
+*.int
+*.frt
+*.chs
+*.bmp
+*.tga
+*.dll
+*.exe
+*.asi
+*.o
+*.a
+*.lib
+*.pdb
+
+# Build / runtime
+Output/
+temp/
+backup/
+package/external/
+package/minhook/build*/
+SourceHanSansSC-VF.ttf
+*.log
+
+# Translation data (copyrighted game text)
+localization/csv/CHS/
+localization/csv/ENG/
+localization/csv/FR/
+localization/txt/
+localization/strings/
+localization/wiki/
+localization/_font_charset.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
