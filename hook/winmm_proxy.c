@@ -245,7 +245,7 @@ void __declspec(dllexport) wmm_resolve_now(void)
     resolve_real_winmm();
 }
 
-/* ================= AOB 特征定位（学 SR_GAME_CHINESE 的做法）=================
+/* ================= AOB 特征定位（抗版本漂移）=================
  *
  * 目的：抗社区补丁版本漂移。硬编码 RVA 一旦偏移变化就 SKIP（补丁失效），
  *       而 AOB 特征扫描能在指令序列不变的前提下自动重新定位。
@@ -324,8 +324,8 @@ static uint32_t aob_scan_ex(HMODULE mod, const uint8_t *pat, const uint8_t *msk,
 
 /* ================= 定位失败时的取证：可执行段落盘 =================
  *
- * 学 SR_GAME_CHINESE 的 text_dump=auto：诊断能力常驻，但只在失败路径上落盘。
- * 平时零开销；某个站点三层都定位失败时，把该模块的可执行段原样写出来，
+ * 诊断能力常驻，但只在失败路径上落盘：平时零开销；某个站点三层都定位失败时，
+ * 把该模块的可执行段原样写出来，
  * 事后可以在任何机器上离线反汇编、重新推导特征，不需要用户装调试器。
  *
  * 模式（ini: System\CBU_Hide0n0cean_CHS.ini 的 text_dump）
@@ -1262,8 +1262,8 @@ extern volatile unsigned long g_gbk_canvas_measure_n, g_gbk_canvas_draw_n, g_gbk
 
 /* ================= DumpText：未命中 / 异常文本收集 =================
  *
- * 学 SR_GAME_CHINESE 的 DumpText.dtxt：把「引擎送进来但我们没处理好的文本」
- * 去重落盘，让漏翻/编码问题变成可枚举的清单，而不是靠玩家碰运气。
+ * 把「引擎送进来但我们没处理好的文本」去重落盘，让漏翻/编码问题变成
+ * 可枚举的清单，而不是靠玩家碰运气。
  *
  * 我们的两个收集点：
  *   A. D3b helper 见过、但整串没有一个 GBK 对的字符串 —— 可能是漏翻的英文，

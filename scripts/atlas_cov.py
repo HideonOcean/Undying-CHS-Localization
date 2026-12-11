@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # atlas_cov.py  (2026-10-22)
 #
-# 对中华图的覆盖检查：把译文工作台里的每个汉字（CJK 统一码）对照"已烘的 232 字图集"，
-# 缺字列清单并统计覆盖率 —— NOLF2 同款"缺字检查小工具"。
+# 对中华图的覆盖检查：把译文工作台里的每个汉字（CJK 统一码）对照"已烘的字库图集"，
+# 缺字列清单并统计覆盖率。
 #
 # 用法（在 mass 回写前跑）：
 #   python -B -I script/atlas_cov.py [--txt localization/txt/CHS  ... ] [--atlas charset.txt]

@@ -300,8 +300,6 @@ See `docs/06-build.md`.
 - [MinHook](https://github.com/TsudaKageyu/minhook) — function hooking
 - [Ghidra](https://ghidra-sre.org/) / [x64dbg](https://x64dbg.com/) — reverse engineering
 - [UModel / UEViewer](https://www.gildor.org/projects/umodel) — UE package viewer
-- [SR_GAME_CHINESE](https://github.com/HaoJun0823/SR_GAME_CHINESE) — runtime localization reference
-- NOLF / NOLF2 localization notes — GDI proxy and per-glyph rendering reference
 - [Undying Wiki](https://undying.fandom.com/) — lore/name reference
 
 **Font**

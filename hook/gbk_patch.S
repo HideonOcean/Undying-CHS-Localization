@@ -645,7 +645,7 @@ _gbk_helper_wrpnew:
     mov   _g_gbk_cjk_font, %edx
     test  %edx, %edx
     jz    .Lwrp_pair_go
-    /* ---- 字体有效性校验（学 SR_GAME_CHINESE 的状态机思路）----
+    /* ---- 字体有效性校验（状态机思路）----
        目的：任何一项不合法就**不换字体**，走原路径。
        宁可中文不显示，也绝不把无效对象交给引擎（那会 GPF）。
        校验项：

@@ -294,8 +294,6 @@ gcc -m32 -Os -g0 -fno-ident -ffunction-sections -fno-asynchronous-unwind-tables 
 - [MinHook](https://github.com/TsudaKageyu/minhook) — 函数级 hook
 - [Ghidra](https://ghidra-sre.org/) / [x64dbg](https://x64dbg.com/) — 反汇编/调试
 - [UModel / UEViewer](https://www.gildor.org/projects/umodel) — UE 包查看
-- [SR_GAME_CHINESE](https://github.com/HaoJun0823/SR_GAME_CHINESE) — 运行时汉化工程参考
-- NOLF / NOLF2 汉化笔记 — GDI 代理与逐字形渲染参考
 - [Undying Wiki](https://undying.fandom.com/) — 专名/剧情考据
 
 **字体**

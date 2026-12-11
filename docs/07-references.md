@@ -66,47 +66,7 @@
 
 ## 3. 参考项目
 
-### 3.1 SR_GAME_CHINESE
-
-<https://github.com/HaoJun0823/SR_GAME_CHINESE>
-
-《黑道圣徒 III/IV》外挂式运行时汉化的工程参考。值得借鉴的点：
-
-- **AOB 特征码 + 三层降级**（L1 精确 / L2 放宽 / L3 换代），每层要求唯一命中；
-- **`text_dump = auto`**：只在定位失败时落盘可执行段，平时零开销；
-- **字符清单显式化**（`charlist.txt`），缺字可反馈可复现；
-- **删文件即还原**：因为它不改任何原始文件；
-- **崩溃取证**：用户回传 `dumps/` + log，用运行时基址 + RVA 分析。
-
-与本项目的差异：
-
-| 维度 | SR（UE4） | 本项目（UE1） |
-|---|---|---|
-| 文本 | CRC32 整串替换 | GBK 双字节解码 + 字形索引 |
-| 字体 | 运行时 stb_truetype 栅格化 + D3D11 图集 | 预烘焙 UE1 UFont 图集 |
-| 回退 | 删文件即还原 | 零覆盖架构（字体走 UAL update） |
-| 崩溃取证 | 有 | 暂无（可选后续） |
-
-### 3.2 NOLF / NOLF2 汉化笔记
-
-- NOLF：GDI 代理 `CSHELL.DLL` 拦截引擎 GDI 文字调用，ANSI→Unicode + 字体渲染；
-- NOLF2：挂钩 `CUIPolyString::Render`，用 ASCII ID 匹配运行时“英文→中文”对照表，
-  从 SimHei 图集取样重排。
-
-借鉴点：
-
-- 格式符安全（`%1!d!` 等）与中文相邻时要校验；
-- 缺字检查工具（用译文每个字查字体覆盖）；
-- 位图烤字（便签/信件）与 ShellTextures 同理，属于“只能重绘”的边界；
-- 多行/排版由渲染层负责。
-
-不借鉴：
-
-- GDI 每帧刷表面（性能差）；
-- 整句对照表（我们逐字形更普适）；
-- CRES/RT_STRING 块替换（引擎不同）。
-
-### 3.3 Undying Wiki
+### 3.1 Undying Wiki
 
 <https://undying.fandom.com/>
 
@@ -118,7 +78,7 @@
 
 > Wiki 是 CC-BY-SA 研究副本，只作参订；游戏源码/文件优先。
 
-### 3.4 OldUnreal / 社区文档
+### 3.2 OldUnreal / 社区文档
 
 - OldUnreal 论坛的 UE1 字体/本地化指南；
 - `Localizations for Undying Renewal.txt` 的官方说明；
