@@ -1,7 +1,7 @@
 # 工作要点 —— 《克莱夫·巴克：不死之灵》简中本地化
 
 > **目标**：以社区补丁 **Renewal 1.5.3** 为运行基座，制作 `Renewal_1.5.3_CHS` 简体中文包。
-> **状态**：文本 1865/1866 行已译、13/13 文件 0 错 0 警；地图 504/504 行已译；
+> **状态**：文本可译行全部有译文（历史口径 1865/1866）、13/13 文件 0 错 0 警；地图 504/504 行已译；
 > CJK 字体与引擎钩子已实机跑通；零覆盖补丁包已整理（2026-11-04，2026-12-11 复核）。
 > **配套**：`02-bug-log.md` 只记 bug/故障/回归；本文件记架构、链路、命令、硬约束。
 > **路径说明**：本文按原项目根目录书写；公开仓库中脚本位于 `scripts/`，
@@ -128,7 +128,7 @@
 | 环节 | 命令/位置 | 作用 |
 |---|---|---|
 | ① 术语表 | `localization/csv/terms-21153.csv` | **只读**；术语表是唯一裁决源 |
-| ② 翻译表 | `localization/csv/CHS/*.csv` | 13 文件 / 1866 行；三列 `键值,原文,译文` |
+| ② 翻译表 | `localization/csv/CHS/*.csv` | 13 文件 / 1866 行（含表头与短行；可译行 1763 全部有译文）；三列 `键值,原文,译文` |
 | ③ 翻译/一校/二校 | `dialogue-localization` Skill | EN 定语义、FR 定语感、ZH 落地；逐行双语 |
 | ④ 一校门禁 | `scan_first_proof.py --strict` | 错译/漏译/标签/术语/同文异键 |
 | ⑤ 二校 | `scan_second_proof.py` + `normalise_punctuation.py` | 整句质量、禁儿化、禁北方口音 |
@@ -416,7 +416,7 @@ gcc -Os -g0 -m32 -fno-ident -ffunction-sections -fno-asynchronous-unwind-tables 
 
 | 项 | 状态 |
 |---|---|
-| System 文本 | 13 文件 / 1866 行；已译 1865（99.9%），validate 0 错 0 警 |
+| System 文本 | 13 文件；可译行 1763 全部有译文（历史口径 1865/1866），validate 0 错 0 警 |
 | MapsLocalized | 126 文件 / 504 行全译；124 个有译文的地图已部署 |
 | 字体 | `Output/AeonsFonts.utx` sha1 `2380efba`，约 4.05 MB；18×26 正文 + 12×16 SmallFont |
 | 钩子 | `Output/winmm.dll` sha1 `fa533784`；D2/D3b/D3c + Language/SmallFont/JournalFont 强制 |
