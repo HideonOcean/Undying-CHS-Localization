@@ -1,41 +1,37 @@
-# Clive Barker's Undying — Simplified Chinese Localization
+# Clive Barker's Undying — UE1 CJK Rendering Toolkit
 
-> A localization engineering case study for a **UE1 (Unreal Engine 1)** game:
-> text overrides, bitmap-font atlas rebuilding, a runtime GBK decoder hook, and
-> “zero-overwrite” patch packaging.
-> This repository has **no releases**. It contains analysis documents, workflow
-> scripts and hook source only — no game, no game assets, no full translation data.
+> A UE1 (Unreal Engine 1) engineering record:
+> package format analysis, bitmap-font atlas rebuilding, a runtime GBK decoder hook,
+> and zero-overwrite patch packaging.
+>
+> **Scope:** this repository provides **program/tooling only** — unpacking/repacking,
+> fonts, engine hook and build. **Text translation, proofreading, glossaries and the
+> translation, proofreading and glossaries are out of scope**; localization text is
+> handled elsewhere.
+> **No releases**, no game, no game assets, no full translation, no compiled binaries.
 
 **中文说明:** [README.md](README.md)
 
 ---
 
-## 1. Overview
+## 1. Key finding: the game does not support wide characters
 
-*Clive Barker's Undying* (1999) is a classic UE1 horror FPS. The community patch
-**Renewal 1.5.3** adds widescreen support, subtitles, Vulkan, controller support and
-many quality-of-life fixes. This project builds a **Simplified Chinese language pack**
-on top of Renewal and documents a reusable approach to localizing old games.
+*Clive Barker's Undying* (1999) is a UE1 game. Its PC text pipeline is **single-byte ANSI**:
 
-The hard part is not translation — it is the engine:
+- `TCHAR == ANSICHAR`, glyphs are fetched one byte at a time;
+- `Engine.dll` / `Render.dll` have no `MultiByteToWideChar` / `WideCharToMultiByte` /
+  `IsDBCSLeadByte` / `CreateFont` / `DrawTextA` text rendering path;
+- fonts are UE1 bitmap `UFont` atlases with `CharactersPerPage = 256` (power-of-two
+  assertion), indexed by one byte; at most 256 glyph slots;
+- therefore GBK/UTF-8 Chinese **cannot** be rendered by writing it into `.chs` text files.
 
-> **The game does not support wide characters.**
->
-> - The PC text pipeline is single-byte ANSI (`TCHAR == ANSICHAR`).
-> - The engine has no `MultiByteToWideChar` / `WideCharToMultiByte` / DBCS / GDI
->   TrueType text path.
-> - Fonts are UE1 bitmap `UFont` atlases with `CharactersPerPage = 256`, indexed by
->   one byte; there are at most 256 glyph slots.
-> - Therefore GBK/UTF-8 Chinese **cannot** be rendered by simply writing it into
->   `.chs` text files.
-
-The solution used here:
+The program-side solution in this repository:
 
 1. **Runtime GBK double-byte decoding** — a `winmm.dll` proxy with MinHook / in-place
    patches rewrites the engine's per-glyph loops to combine a GBK lead byte and trail
-   byte into a 16-bit glyph index.
-2. **Multi-page UFont atlas** — GBK code points are mapped across 96 pages × 256
-   slots, with separate palettes for brown journal text and white subtitle text.
+   byte into a 16-bit glyph index;
+2. **Multi-page UFont atlas** — GBK code points mapped across 96 pages × 256 slots,
+   with separate palettes for brown journal text and white subtitles;
 3. **Zero-overwrite distribution** — the CJK font is supplied through Ultimate ASI
    Loader's `update\` virtual file layer; the original `Textures\AeonsFonts.utx` is
    never modified. Language/font configuration is hijacked at runtime.
@@ -46,55 +42,44 @@ The solution used here:
 
 ```
 .
-├─ README.md / README.en.md     Chinese / English documentation
+├─ README.md / README.en.md
 ├─ docs/
-│  ├─ 01-workflow.md            Full localization workflow (current working notes)
-│  ├─ 02-bug-log.md             60 bug / failure / regression entries
-│  ├─ 03-game-formats.md        UE1 package, text layer and font structures
-│  ├─ 04-font-cjk.md            CJK atlas and GBK indexing
-│  ├─ 05-engine-hook.md         winmm proxy, patch sites, render paths
-│  ├─ 06-build.md               MinGW build and smoke tests
-│  └─ 07-references.md          Tools, projects and docs
-├─ scripts/                     Workflow scripts (Python / PowerShell)
-│  ├─ checks/                   Gate self-tests, glossary fixes
-│  ├─ ps1/                      ENG/FR reference builders, tool fetch
-│  └─ reverse-engineering/      Ghidra analysis scripts
-├─ hook/                        winmm.dll proxy and GAS patch source
-├─ skills/dialogue-localization/ Translation/proofreading skill
-├─ configs/                     Example configs (no game text)
-└─ examples/                    Synthetic examples (no copyrighted text)
+│  ├─ 01-game-formats.md     UE1 package, text layer and font-package structures
+│  ├─ 02-font-cjk.md         CJK atlas, GBK indexing, glyph baking
+│  ├─ 03-engine-hook.md      winmm proxy, patch sites, render paths
+│  ├─ 04-build.md            MinGW build and smoke tests
+│  └─ 05-references.md       Tools, projects and docs
+├─ scripts/
+│  ├─ font_charset.py        character scan, atlas coverage, charlist
+│  ├─ font_rebuild_12x18.py  body multi-page UFont atlas rebuild
+│  ├─ font_small.py          SmallFont 12×16 atlas
+│  ├─ font_audit.py          UFont package audit
+│  ├─ atlas_cov.py           atlas coverage check
+│  ├─ pack_chs.py            language-file packaging helper
+│  ├─ ps1/                   text/resource extraction, tool fetch, cleanup
+│  └─ reverse-engineering/   Ghidra analysis scripts
+├─ hook/                     winmm.dll proxy and GAS patch source
+├─ package/                  MinHook source (third-party dependency)
+└─ configs/                  hook config examples
 ```
 
-> **Not included:** the game, the Renewal patch, `.u/.utx/.uax/.sac` assets, full
-> translation CSVs, font files, compiled binaries or third-party binaries.
+> **Not included:** the game, the Renewal patch, `.u/.utx/.uax/.sac` assets,
+> translation tables, glossaries, font files, compiled binaries or third-party
+> binaries. **Text translation, the CSV translation pipeline and proofreading
+> tools are not part of this repository.**
 
 ---
 
-## 3. A practical localization workflow
+## 3. Program workflow
 
-### 3.1 Determine engine capabilities first
-
-Before translating, answer three questions:
-
-1. **Does the text layer support multi-byte?** Check imports such as
-   `MultiByteToWideChar`, `IsDBCSLeadByte`, `GetCPInfo`, `CreateFont`, `DrawTextA`;
-   or whether it is pure single-byte `TCHAR=ANSICHAR`.
-2. **Is the font a bitmap or TrueType?** UE1 `UFont` is a bitmap atlas, usually with
-   `CharactersPerPage = 256`; `Type=TrueType` is often unsupported in old builds.
-3. **Where do text, fonts and textures live?** This decides what can be edited as
-   plain text and what must be unpacked/rebuilt.
-
-Conclusion for this game: **single-byte text, bitmap fonts, runtime decoder hook
-required**.
-
-### 3.2 Unpack / inspect game resources
+### 3.1 Unpack / inspect resources
 
 | Resource | Notes | Tool |
 |---|---|---|
 | `.u` / `.utx` / `.uax` / `.ukx` / `.sac` | Same UE1 package format, signature `C1 83 2A 9E` | `UCC.exe` (`BatchExport`/`make`), UModel/UEViewer |
-| `.int` / `.frt` / `.chs` | CP1252/ANSI INI text, no BOM + CRLF | Text editor / Python with explicit encoding |
-| `.sac` map | 64 KB raw-deflate chunks; no repack needed for localization | Custom zlib chunk reader / UModel |
-| `.utx` fonts | UE1 `UFont` bitmap font package | Project scripts + UCC validation |
+| `.int` / `.frt` / `.chs` | CP1252/ANSI INI text, no BOM + CRLF | Text editor / explicit-encoding scripts |
+| `.sac` map | 64 KB raw-deflate chunks; no repack needed for localization | zlib chunk reader / UModel |
+| `.utx` fonts | UE1 `UFont` bitmap font package | project font scripts + UCC validation |
 
 Key `UCC.exe` commands:
 
@@ -111,34 +96,9 @@ ucc make
 ```
 
 > **Gotcha:** UCC splits its command line on spaces. A game path containing spaces
-> corrupts argv. Run it from a space-free path (`subst`, or copy `System` to
-> `tool/UCC`).
+> corrupts argv. Run it from a space-free path (`subst`, or copy `System` to `tool/UCC`).
 
-### 3.3 Text analysis
-
-- Find the language-token mechanism: `System.ini [Engine.Engine] Language=<3-letter>`;
-  override files are loaded by `.<token>` suffix (French `frt`, Chinese `chs`).
-- Main text: `System/Aeons.int` (journal/items/objectives), `Subtitles.int`,
-  `undyingshellpc.int`, and `MapsLocalized/<lang>/*`.
-- Preserve control codes exactly: `&n` (newline), `~P` (page/signature),
-  `&i journalart.x &i` (illustration), `&d=<seconds>` (subtitle duration).
-- **Hard limits:** each INI value is capped at 512 bytes; the journal line width is
-  235 px; Chinese has no spaces, so ` &n ` breakpoints must be inserted manually
-  (see `docs/01-workflow.md`).
-
-Text pipeline:
-
-```
-.csv (key,source,translation)
-  → validation (glossary/tags/IDs/byte cap)
-  → .chs (GBK)
-  → wrapping (journal_wrap)
-  → reconciliation (loc_audit)
-  → GetLine self-test (verify_journal_breaks)
-  → packaging
-```
-
-### 3.4 Font analysis
+### 3.2 Font analysis / CJK atlas
 
 Key UE1 `UFont` fields:
 
@@ -158,12 +118,12 @@ Font blob serialization:
 00 + NumPages(fci) + per page[ texref(fci) + NumChars(fci) + N×16B ] + CPP(int32=256) + 5B
 ```
 
-**Hard constraints:**
+Hard constraints:
 
-- `U*V ≤ 1048575` (`fci(USize*VSize)` at `+0x37` must remain 3 bytes; 512×1024 works).
-- Palette byte order is **RGBA** (byte0 = R), not BGRA.
-- Object identity is **`(Outer, Name)`**; duplicate identity is silently merged.
-- New names must be globally unique; do not rename existing ones (`Texture`/`Palette`
+- `U*V ≤ 1048575` (`fci(USize*VSize)` at `+0x37` must remain 3 bytes; 512×1024 works);
+- palette byte order is **RGBA** (byte0 = R), not BGRA;
+- object identity is **`(Outer, Name)`**; duplicate identity is silently merged;
+- new names must be globally unique; do not rename existing ones (`Texture`/`Palette`
   are referenced by index by the import table).
 
 GBK index formula:
@@ -176,13 +136,13 @@ chr   = idx16 % 256
 
 `汉 = BA BA` → `idx16 = 0x2C3A` → page 44, chr 58.
 
-### 3.5 Runtime hook
+### 3.3 Runtime hook
 
 The project's `winmm.dll` does four things:
 
-1. Forwards 192 winmm exports (`winmm_thunks.S`).
-2. Uses MinHook + in-place patches to rewrite the engine's per-glyph loops.
-3. Detects GBK double-byte pairs, builds a 16-bit index and swaps in the CJK font.
+1. Forwards 192 winmm exports (`winmm_thunks.S`);
+2. Uses MinHook + in-place patches to rewrite the engine's per-glyph loops;
+3. Detects GBK double-byte pairs, builds a 16-bit index and swaps in the CJK font;
 4. Forces `Language=chs`, `SmallFont=CJKSmall`, `JournalFont=Dauphin16_Skinny`
    at startup.
 
@@ -199,7 +159,7 @@ Patch sites (RVA):
 > `Engine.dll`'s Canvas has no effect on Renewal subtitles; the `EngineRenewal.dll`
 > sites are required.
 
-### 3.6 Packaging / deployment
+### 3.4 Packaging / deployment
 
 **Zero-overwrite** layout (mirrors the game root):
 
@@ -220,28 +180,9 @@ Install = copy `System` (including `update`) and `MapsLocalized` into the game r
 
 ---
 
-## 4. Workflow tools
+## 4. Tools
 
-### 4.1 Text chain
-
-```bash
-python -B -I scripts/loc_csv_bridge.py csv2txt --encoding gbk
-python -B -I scripts/journal_wrap.py
-python -B -I scripts/loc_audit.py
-python -B -I scripts/verify_journal_breaks.py --chs <Aeons.chs> --glyph-w 18
-python -B -I scripts/pack_chs.py
-```
-
-### 4.2 Map chain
-
-```bash
-python -B -I scripts/maps_bridge.py build
-python -B -I scripts/maps_bridge.py apply
-python -B -I scripts/maps_bridge.py deploy
-python -B -I scripts/maps_bridge.py stat
-```
-
-### 4.3 Font chain
+### 4.1 Font chain
 
 ```bash
 python -B -I scripts/font_charset.py scan
@@ -251,19 +192,17 @@ python -B -I scripts/font_small.py --utx <AeonsFonts.utx>
 python -B -I scripts/font_audit.py --utx <AeonsFonts.utx> --pages 51
 ```
 
-### 4.4 Translation skill
-
-`skills/dialogue-localization/` implements the EN→FR→ZH three-stage
-translate/proofread pipeline:
+### 4.2 Packaging helper
 
 ```bash
-python skills/dialogue-localization/scripts/extract.py <csv>
-python skills/dialogue-localization/scripts/apply.py <csv> <workbook.json>
-python skills/dialogue-localization/scripts/validate.py <csv>
-python skills/dialogue-localization/scripts/scan_first_proof.py <csv> --strict
-python skills/dialogue-localization/scripts/scan_second_proof.py <csv>
-python skills/dialogue-localization/scripts/ledger.py --all
+python -B -I scripts/pack_chs.py
 ```
+
+### 4.3 Text/resource extraction (analysis)
+
+`scripts/ps1/` contains helpers to extract English references from the game/Renewal,
+decompile `UWindow.u`, fetch reverse-engineering tools and clean temp files. They do
+**resource extraction/analysis only**, not translation or proofreading.
 
 ---
 
@@ -282,7 +221,7 @@ gcc -m32 -Os -g0 -fno-ident -ffunction-sections -fno-asynchronous-unwind-tables 
     -Wl,--out-implib,Output/libwinmm.a hook/winmm.def -o Output/winmm.dll
 ```
 
-See `docs/06-build.md`.
+See [docs/04-build.md](docs/04-build.md).
 
 ---
 
@@ -306,14 +245,14 @@ See `docs/06-build.md`.
 
 - Source Han Sans SC (SIL Open Font License)
 
-See `docs/07-references.md`.
+See [docs/05-references.md](docs/05-references.md).
 
 ---
 
 ## 7. Legal
 
 - This is a personal study/research record. It does **not** distribute the game,
-  game assets or the full translation.
+  game assets or translations.
 - *Clive Barker's Undying* and related assets belong to their respective owners.
 - Renewal, Ultimate ASI Loader, MinHook and other third-party components follow
   their own licenses.
@@ -325,8 +264,9 @@ See `docs/07-references.md`.
 ## 8. Known limitations
 
 - Five journal entries remain blank due to a class-level engine quirk
-  (see `docs/02-bug-log.md`, BUG-021).
+  (`Book_Entry` without explicit Icon / `Pap_Entry`); fixing it requires
+  recompiling `Aeons.u`, which crosses the “do not modify the game” red line.
 - Main-menu/button text is baked into `ShellTextures` bitmaps and has not been
   repainted.
-- Voice-over is not localized; subtitles are done first.
-- **No releases** — this repository is a technical record and tool reference.
+- Voice-over is not localized.
+- **No releases** — this repository is a program/tooling reference only.

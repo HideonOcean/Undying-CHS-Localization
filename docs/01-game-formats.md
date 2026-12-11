@@ -36,7 +36,7 @@ blobs
 ```
 
 **关键**：UE1 对象身份 = **`(Outer, Name)`**。同名同 Outer 的导出会在加载时静默合并，
-后注册者胜出。这是本项目最隐蔽的 bug 来源之一（见 `02-bug-log.md` BUG-025）。
+后注册者胜出。这是本项目最隐蔽的 bug 来源之一。
 
 ### 1.3 `.sac` map 包
 
@@ -75,7 +75,7 @@ blobs
 | 控制码 | 含义 | 处理 |
 |---|---|---|
 | `&n` | 换行 | 原样保留；前面必须有 ASCII 空格 |
-| `~P` / `~ P` | 分页/署名 | 原样保留；术语表定译 `~ 帕仔` 时做 token 等价 |
+| `~P` / `~ P` | 分页/署名 | 原样保留，不要改写成其他符号 |
 | `&i journalart.x &i` | 日记插图 | 成对保留，插图名不译 |
 | `&d=<秒>` | 字幕显示时长 | 原样保留 |
 | `&File` 等 | 菜单快捷键 | `&` 必须保留，后面的字母可译 |
@@ -113,7 +113,7 @@ blobs
 
 ## 3. 字体包
 
-见 `04-font-cjk.md`。要点：
+见 `02-font-cjk.md`。要点：
 
 - `AeonsFonts.utx` 是 UE1 `UFont` 位图字体包；
 - 字体 blob 头不是 `00 01 02 40 04`（这是名字表内的假阳性），
@@ -133,7 +133,7 @@ blobs
 | 编译脚本/重建 `ShellTextures` | `UCC.exe` | `ucc make`（配 `ImportTextures.uc`） |
 | 提取字体 | **Renewal 引擎** | `ucc EngineRenewal.ExtractFonts Aeons.u` |
 | 包查看 | UModel / UEViewer | GUI |
-| 反汇编 | Ghidra / x64dbg | 见 `05-engine-hook.md` |
+| 反汇编 | Ghidra / x64dbg | 见 `03-engine-hook.md` |
 
 > 原版 `UCC.exe` 没有 `EngineRenewal.ExtractFonts`；Renewal 也不带 `ucc.exe`。
 > 字体提取需要能加载 `EngineRenewal.dll` 的宿主。
@@ -144,7 +144,7 @@ blobs
 
 - 原版 `Aeons.int` 用 CP1252 标点（`’`/`…`）；
 - Renewal 的 `Aeons.int` 把部分 CP1252 标点退化成 ASCII（`Connor’s` → `Connor s`）；
-- 因此翻译母本应使用**原版** `Aeons.int`，再合并 Renewal 新增的 36 节；
+- 两者节数不同：Renewal 新增 36 节（多人/图鉴等），原版无独有节；
 - Renewal 新增：多人/合作文本、生物图鉴 `MenuName`、`CreatureDeathVerb`、
   `DeathMessage` 等；
 - `.u` 版本差异：CBU 纯净副本是 Renewal 部分应用态（13 个 `.u`）；

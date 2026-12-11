@@ -1,53 +1,12 @@
-# 工作流脚本
+# 程序工具脚本
 
-这些脚本来自一个实际的 UE1 游戏汉化项目。它们默认以**项目根目录**为工作目录，
-并假定存在以下目录（脚本不会写入游戏本体）：
-
-```
-localization/csv/CHS/          翻译表（键值,原文,译文）
-localization/txt/CHS/System/   回写后的 .chs
-localization/txt/FR/           法语参考
-localization/txt/ENG/          英文参考
-localization/csv/terms-21153.csv  术语表（只读）
-Renewal_1.5.3_CHS/             补丁包输出
-Output/                        构建产物
-```
+这些脚本来自一个 UE1 游戏 CJK 渲染工程。它们只做**资源提取、字体图集、打包辅助**；
+**文本翻译、校对、术语表不在本仓库范围**。
 
 > 路径可通过环境变量覆盖：
 > `CBU_UTX`（字体包）、`CBU_CHS_DIR`（.chs 目录）、`CBU_FONT`（TTF 字体）、
 > `CBU_FONT_MANIFEST`（字库清单）、`CBU_GAME_DIR`（游戏根目录）、
 > `CBU_GAME_SYSTEM`（游戏 System 目录，供 Ghidra 脚本使用）。
-
----
-
-## 文本链
-
-| 脚本 | 说明 |
-|---|---|
-| `loc_csv_bridge.py` | `.chs` ↔ 三列 CSV；`txt2csv` / `csv2txt` |
-| `journal_wrap.py` | 日记/Objectives 断行（` &n `） |
-| `loc_audit.py` | csv↔txt 对账门禁 |
-| `verify_journal_breaks.py` | 模拟 `GetLine`，检查书页 0 空行 |
-| `update_text.py` | 一键链：csv2txt → journal_wrap → loc_audit → verify |
-| `pack_chs.py` | 打包 System `.chs` 到补丁包 |
-| `maps_bridge.py` | MapsLocalized `build/apply/deploy/stat` |
-| `checks/csv_glossary_fix.py` | 术语漏译批量修正（只改译文列） |
-| `checks/negtest_gates.py` | 反向自检：故意制造错误，确认门禁拦住 |
-
-常用命令：
-
-```bash
-python -B -I scripts/loc_csv_bridge.py csv2txt --encoding gbk
-python -B -I scripts/journal_wrap.py
-python -B -I scripts/loc_audit.py
-python -B -I scripts/verify_journal_breaks.py --chs <Aeons.chs> --glyph-w 18
-python -B -I scripts/update_text.py
-python -B -I scripts/pack_chs.py
-python -B -I scripts/maps_bridge.py build
-python -B -I scripts/maps_bridge.py apply
-python -B -I scripts/maps_bridge.py deploy
-python -B -I scripts/maps_bridge.py stat
-```
 
 ---
 
@@ -60,7 +19,7 @@ python -B -I scripts/maps_bridge.py stat
 | `font_small.py` | SmallFont 12×16 图集 |
 | `font_audit.py` | 包结构审计 |
 | `_chs_chars.py` | 收集 `.chs` + MapsLocalized 用字 |
-| `atlas_cov.py` | 图集覆盖检查（早期工具） |
+| `atlas_cov.py` | 图集覆盖检查 |
 
 常用命令：
 
@@ -77,17 +36,28 @@ python -B -I scripts/font_audit.py --utx <AeonsFonts.utx> --pages 51
 
 ---
 
-## PowerShell 参考链
+## 打包辅助
 
-`ps1/` 下的脚本用于生成英文/法文参考包、获取工具、清理临时目录：
+| 脚本 | 说明 |
+|---|---|
+| `pack_chs.py` | 把 `.chs` 语言文件收进补丁包（打包辅助，不含翻译流程） |
+
+```bash
+python -B -I scripts/pack_chs.py
+```
+
+---
+
+## PowerShell 资源提取/维护
+
+`ps1/` 下的脚本用于从游戏/Renewal 提取英文参考、反编译 `UWindow.u`、获取工具、
+清理临时目录：
 
 | 脚本 | 说明 |
 |---|---|
 | `undying_lib.ps1` | 公共库：路径、CP1252 读写、`.sac` 解压、UCC 调用 |
-| `build-eng.ps1` | 按 FR 文件集生成 `Renewal_1.5.3_ENG/` |
-| `build-chs.ps1` | 由 ENG+FR 生成 `Renewal_1.5.3_CHS/` 骨架 |
-| `aggregate-txt.ps1` | 聚合需翻译文本到 `localization/txt/` |
-| `extract-uwindow-eng.ps1` | 从 `UWindow.u` 抽取英文默认值 |
+| `build-eng.ps1` | 按 FR 文件集提取/生成英文参考包（分析用） |
+| `extract-uwindow-eng.ps1` | 从 `UWindow.u` 抽取英文默认值（分析用） |
 | `fetch-tools.ps1` | 获取 Ghidra/x64dbg/MinHook 等 |
 | `cleanup-temp.ps1` | 清理临时/失败产物 |
 

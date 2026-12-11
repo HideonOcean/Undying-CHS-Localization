@@ -170,7 +170,7 @@ Renewal 的 2 个站点 `delta_ok=1`。
 
 ## 7. 构建
 
-见 `06-build.md`。要点：
+见 `04-build.md`。要点：
 
 - 唯一工具链：MinGW i686（GAS 汇编）；
 - MinHook 静态库：`package/minhook/build-x86/minhook.x32.a`；

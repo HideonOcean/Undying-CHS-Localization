@@ -1,7 +1,7 @@
 # hook — winmm.dll 代理与 GBK 补丁
 
 本目录是《不死之灵》CJK 引擎钩子的源码。产物是 `Output/winmm.dll`，
-**不在仓库内**；构建方法见 `docs/06-build.md`。
+**不在仓库内**；构建方法见 `docs/04-build.md`。
 
 ---
 
@@ -45,7 +45,7 @@ gcc -m32 -Os -g0 -fno-ident -ffunction-sections -fno-asynchronous-unwind-tables 
 
 ---
 
-## 补丁点（详见 `docs/05-engine-hook.md`）
+## 补丁点（详见 `docs/03-engine-hook.md`）
 
 | 模块 | 站点 | RVA |
 |---|---|---|

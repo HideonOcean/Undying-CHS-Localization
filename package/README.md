@@ -10,7 +10,7 @@ Not included (download separately):
 
 - Ultimate ASI Loader (`dinput8.dll`) — https://github.com/ThirteenAG/Ultimate-ASI-Loader
 - UCC.exe — shipped with the game / Renewal environment
-- Ghidra / x64dbg — see `docs/07-references.md`
+- Ghidra / x64dbg — see `docs/05-references.md`
 
 Build MinHook with MinGW:
 
