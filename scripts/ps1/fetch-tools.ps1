@@ -16,11 +16,14 @@ function Have($exe) { return [bool](Get-Command $exe -ErrorAction SilentlyContin
 Write-Host "=== tool dir: $tool ==="
 
 # ---------- 1. MinHook (source = the deliverable; compiled into our patch DLL) ----------
+# Vendored at <root>/package/minhook so the build does not depend on tool/.
+$mh = Join-Path $root 'package\minhook'
 if (Have 'git') {
-    if (-not (Test-Path 'minhook')) {
-        Write-Host "[1] clone MinHook ..."
-        git clone --depth 1 https://github.com/TsudaKageyu/minhook.git minhook
-    } else { Write-Host "[1] minhook exists, skip" }
+    if (-not (Test-Path $mh)) {
+        Write-Host "[1] clone MinHook -> $mh ..."
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $mh) | Out-Null
+        git clone --depth 1 https://github.com/TsudaKageyu/minhook.git $mh
+    } else { Write-Host "[1] package/minhook exists, skip" }
 
     # ---------- 2. x64dbg (source) ----------
     if (-not (Test-Path 'x64dbg')) {
